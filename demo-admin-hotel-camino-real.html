@@ -1,0 +1,943 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Camino Real Polanco — Administración</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4ecdc; --bg2:#eadfc8; --card:rgba(255,251,242,.78); --card-solid:#fffaf0;
+  --ink:#2b1d12; --muted:#75624e; --line:rgba(90,64,32,.18); --line2:rgba(90,64,32,.34);
+  --gold:#a87b24; --gold2:#c49a3a; --gold-soft:#f0dfb8; --espresso:#2e2015; --espresso2:#453222;
+  --green:#2e7d4f; --green-bg:#e2efe2; --red:#a83a2c; --red-bg:#f6e0d8; --amber:#9a6a12; --amber-bg:#f5e8c8;
+  --shadow:0 18px 44px rgba(62,40,14,.14); --radius:18px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Manrope",system-ui,sans-serif;color:var(--ink);
+  background:
+    radial-gradient(900px 520px at 88% -10%, rgba(196,154,58,.30), transparent 60%),
+    radial-gradient(760px 520px at -10% 22%, rgba(168,123,36,.18), transparent 60%),
+    linear-gradient(160deg,var(--bg) 0%,var(--bg2) 100%);
+  background-attachment:fixed;min-height:100vh;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px}
+button:focus-visible,input:focus-visible{outline:3px solid rgba(168,123,36,.55);outline-offset:2px}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;margin:0;line-height:1.1}
+p{margin:0}
+svg.ic{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hidden{display:none!important}
+
+/* ---------- acceso ---------- */
+.acceso{min-height:100vh;display:grid;place-items:center;padding:22px}
+.acceso-card{width:min(440px,100%);background:var(--card);border:1px solid var(--line);border-radius:24px;
+  backdrop-filter:blur(14px);box-shadow:var(--shadow);padding:34px 30px}
+.crest{width:58px;height:58px;border:1.5px solid var(--gold2);border-radius:16px;display:grid;place-items:center;
+  color:var(--gold);background:rgba(196,154,58,.14);margin-bottom:18px}
+.crest svg{width:32px;height:32px}
+.acceso-card h1{font-size:1.9rem}
+.acceso-card .sub{color:var(--muted);margin-top:8px;line-height:1.55;font-size:.96rem}
+.field label{display:block;font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:6px}
+.field input{width:100%;border:1px solid var(--line2);border-radius:12px;background:rgba(255,255,255,.8);padding:12px;min-height:48px}
+.acceso-card form{display:grid;gap:14px;margin-top:22px}
+
+/* ---------- layout ---------- */
+.shell{display:grid;grid-template-columns:272px minmax(0,1fr);min-height:100vh}
+aside{position:sticky;top:0;height:100vh;padding:26px 20px;display:flex;flex-direction:column;gap:22px;
+  background:linear-gradient(180deg,rgba(46,32,21,.97),rgba(62,44,27,.95));color:#f3e8d2}
+.brand{display:flex;gap:13px;align-items:center}
+.brand .crest{width:52px;height:52px;margin:0;color:var(--gold2);background:rgba(196,154,58,.12)}
+.brand .crest svg{width:28px;height:28px}
+.brand b{font-family:"Playfair Display",serif;font-size:1.14rem;display:block;line-height:1.15}
+.brand span{font-size:.74rem;color:#d8c5a2;letter-spacing:.05em}
+.hotel-chip{border:1px solid rgba(216,197,162,.35);border-radius:14px;padding:13px 14px;background:rgba(255,248,232,.06)}
+.hotel-chip .lbl{font-size:.7rem;text-transform:uppercase;letter-spacing:.14em;color:#cbb488;font-weight:800}
+.hotel-chip b{display:block;margin-top:4px}
+.hotel-chip p{font-size:.82rem;color:#e4d5b8;margin-top:3px;line-height:1.45}
+nav{display:flex;flex-direction:column;gap:6px}
+nav button{display:flex;align-items:center;gap:12px;text-align:left;background:transparent;border:1px solid transparent;color:#efe2c8;
+  padding:11px 13px;border-radius:12px;font-weight:700;font-size:.95rem}
+nav button:hover{background:rgba(255,248,232,.08)}
+    nav a.nav-chat{display:flex;align-items:center;gap:12px;text-align:left;border:1px solid transparent;color:#efe2c8;text-decoration:none;font-weight:800;padding:11px 14px;border-radius:14px}
+    nav a.nav-chat:hover{background:rgba(255,248,232,.08)}
+    nav a.nav-chat svg{width:19px;height:19px;flex:none}
+nav button.active{background:rgba(196,154,58,.20);border-color:rgba(196,154,58,.55);color:#fff6df}
+nav button .count{margin-left:auto;font-size:.74rem;background:rgba(255,248,232,.14);padding:2px 8px;border-radius:99px;font-weight:800}
+.side-foot{margin-top:auto;border-top:1px solid rgba(216,197,162,.25);padding-top:16px;color:#d8c5a2;font-size:.82rem;line-height:1.55}
+.side-foot b{color:#fff3d9}
+.status-dot{display:inline-block;width:9px;height:9px;border-radius:99px;background:#7fc98f;margin-right:7px;box-shadow:0 0 0 4px rgba(127,201,143,.18)}
+.status-dot.mal{background:#e08a7a;box-shadow:0 0 0 4px rgba(224,138,122,.18)}
+.btn-salir{margin-top:14px;width:100%;background:transparent;border:1px solid rgba(216,197,162,.45);color:#f3e8d2;
+  border-radius:12px;font-weight:800}
+.btn-salir:hover{background:rgba(255,248,232,.1)}
+
+main{padding:30px clamp(18px,3.4vw,44px) 70px;max-width:1240px;width:100%;margin:0 auto}
+.topbar{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin-bottom:20px}
+.topbar h1{font-size:clamp(1.9rem,4vw,2.7rem)}
+.topbar .sub{color:var(--muted);margin-top:7px;font-size:.98rem;max-width:62ch;line-height:1.5}
+.actualizado{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);
+  border-radius:16px;padding:12px 16px;backdrop-filter:blur(12px);box-shadow:var(--shadow);font-size:.88rem}
+.actualizado b{display:block}
+.actualizado span{color:var(--muted)}
+
+section.panel{display:none;animation:fade .28s ease}
+section.panel.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);backdrop-filter:blur(14px);box-shadow:var(--shadow)}
+.pad{padding:22px}
+.card h2{font-size:1.35rem}
+.hint{color:var(--muted);font-size:.9rem;margin-top:6px;line-height:1.5}
+.head-row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between;margin-bottom:16px}
+
+.grid-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
+.kpi{padding:18px}
+.kpi .k-ic{width:42px;height:42px;border-radius:12px;background:var(--gold-soft);color:var(--gold);display:grid;place-items:center;margin-bottom:12px}
+.kpi b{font-size:1.65rem;display:block;line-height:1}
+.kpi span{color:var(--muted);font-size:.85rem;display:block;margin-top:6px;line-height:1.4}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;border:1px solid var(--line2);
+  background:var(--card-solid);padding:9px 16px;font-weight:800;font-size:.9rem}
+.btn:hover{border-color:var(--gold);background:#fff}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:linear-gradient(150deg,var(--espresso2),var(--espresso));color:#f7ecd2;border-color:var(--espresso)}
+.btn.gold{background:linear-gradient(150deg,var(--gold2),var(--gold));color:#fff8e6;border-color:var(--gold)}
+.btn.danger{background:var(--red-bg);color:var(--red);border-color:rgba(168,58,44,.45)}
+.btn.danger:hover{background:#f2d2c6;border-color:var(--red)}
+.btn.ok{background:var(--green-bg);color:var(--green);border-color:rgba(46,125,79,.45)}
+.btn.ok:hover{background:#d2e6d2;border-color:var(--green)}
+.item.suspendido{opacity:.75;border-color:rgba(168,58,44,.4)}
+.btn.small{min-height:40px;padding:6px 14px;font-size:.85rem;border-radius:10px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.74rem;font-weight:800;padding:4px 10px;border-radius:99px;white-space:nowrap}
+.pill.green{background:var(--green-bg);color:var(--green)}
+.pill.red{background:var(--red-bg);color:var(--red)}
+.pill.amber{background:var(--amber-bg);color:var(--amber)}
+.pill.gold{background:var(--gold-soft);color:#7d5c14}
+.pill.grey{background:rgba(90,64,32,.10);color:var(--muted)}
+
+.mensaje{border-radius:14px;padding:14px 16px;font-weight:700;font-size:.93rem;line-height:1.5;margin-bottom:14px}
+.mensaje.error{background:var(--red-bg);color:var(--red);border:1px solid rgba(168,58,44,.35)}
+.mensaje.ok{background:var(--green-bg);color:var(--green);border:1px solid rgba(46,125,79,.35)}
+
+/* listas */
+.lista{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.item{display:flex;gap:14px;align-items:center;border:1px solid var(--line);border-radius:14px;
+  background:rgba(255,255,255,.55);padding:14px 16px}
+.item .num{width:46px;height:46px;flex:none;border-radius:13px;background:linear-gradient(150deg,var(--espresso2),var(--espresso));
+  color:#f0dfb8;display:grid;place-items:center;font-weight:800;font-size:1.15rem}
+.item .foto{width:46px;height:46px;flex:none;border-radius:13px;object-fit:cover;border:1px solid var(--line2)}
+.item .cuerpo{min-width:0;flex:1}
+.item b{display:block;font-size:1rem;overflow-wrap:anywhere}
+.item .detalle{color:var(--muted);font-size:.87rem;margin-top:3px;line-height:1.5;overflow-wrap:anywhere}
+.vacio{padding:36px 22px;text-align:center;color:var(--muted)}
+.vacio h3{color:var(--ink);margin-bottom:8px;font-size:1.2rem}
+
+/* tarifas */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.search{flex:1 1 240px;position:relative}
+.search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted)}
+.search input{width:100%;border:1px solid var(--line2);border-radius:13px;background:rgba(255,255,255,.8);padding:12px 14px 12px 42px;min-height:48px}
+.tarifa-fila{display:grid;grid-template-columns:minmax(0,1.4fr) 150px 150px auto;gap:12px;align-items:end;
+  border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.55);padding:15px 16px}
+.tarifa-fila .destino b{display:block;font-size:1rem;overflow-wrap:anywhere}
+.tarifa-fila .destino span{color:var(--muted);font-size:.84rem;display:block;margin-top:3px}
+.tarifa-fila .field input{padding:10px 12px;min-height:46px;font-variant-numeric:tabular-nums;font-weight:700}
+.tarifa-fila.sucia{border-color:var(--gold);background:rgba(240,223,184,.45)}
+.nueva-grid{display:grid;grid-template-columns:minmax(0,1.4fr) 150px 150px auto;gap:12px;align-items:end}
+
+.toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translate(-50%,90px);background:var(--espresso);color:#f7ecd2;padding:14px 20px;border-radius:14px;
+  font-weight:700;font-size:.92rem;box-shadow:var(--shadow);display:flex;gap:10px;align-items:center;z-index:60;
+  transition:transform .3s ease;max-width:min(92vw,540px)}
+.toast.show{transform:translate(-50%,0)}
+.toast svg{color:#9ed3a8;flex:none}
+
+@media(max-width:1020px){
+  .shell{grid-template-columns:1fr}
+  aside{position:static;height:auto;padding:20px 18px 16px;gap:16px}
+  .hotel-chip{display:none}
+  nav{flex-direction:row;flex-wrap:wrap}
+  nav button{flex:1 1 30%;justify-content:center;padding:10px 8px;font-size:.88rem}
+  nav button .count{display:none}
+  .side-foot{margin-top:0;border-top:0;padding-top:0;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+  .btn-salir{width:auto;margin-top:0;padding:8px 18px}
+  .grid-kpi{grid-template-columns:repeat(2,1fr)}
+  .cols{grid-template-columns:1fr}
+}
+@media(max-width:720px){
+  main{padding:22px 14px 60px}
+  .tarifa-fila,.nueva-grid{grid-template-columns:1fr 1fr}
+  .tarifa-fila .destino,.nueva-grid .field:first-child{grid-column:span 2}
+  .tarifa-fila .btn,.nueva-grid .btn{grid-column:span 2;width:100%}
+  .kpi b{font-size:1.35rem}
+  nav button{flex:1 1 42%}
+  .actualizado{width:100%}
+}
+.nav-chat svg{width:17px;height:17px}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 18h18M4 18l-1-9 5 4 4-7 4 7 5-4-1 9"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M20 12l-8 8-9-9V4h7l10 8z"/><circle cx="7.5" cy="7.5" r="1.4"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5M16 5a3.5 3.5 0 010 6.6M18.5 15.4c1.6.7 2.7 2.2 3 4.6"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M4 16l1.6-6A2 2 0 017.5 8.5h9a2 2 0 011.9 1.5L20 16M3 16h18v4h-2.5M3 20h2.5M7 20h10"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-5.6-7-11a7 7 0 0114 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 11-2.3-5.6M20 3v4h-4"/></symbol>
+</svg>
+
+<!-- ============ ACCESO ============ -->
+<div class="acceso" id="vista-acceso">
+  <div class="acceso-card">
+    <div class="crest"><svg class="ic"><use href="#i-crown"/></svg></div>
+    <h1>Camino Real Polanco</h1>
+    <p class="sub">Administración del hotel: tarifas, servicios de hoy y rol de choferes. Entre con la clave de coordinador.</p>
+    <form id="form-acceso">
+      <div class="field">
+        <label for="clave">Clave de coordinador</label>
+        <input id="clave" type="password" autocomplete="current-password" inputmode="numeric" placeholder="Clave de coordinador">
+      </div>
+      <div class="mensaje error hidden" id="mensaje-acceso" role="alert"></div>
+      <button class="btn primary" id="btn-entrar" type="submit" style="width:100%">Entrar</button>
+    </form>
+  </div>
+</div>
+
+<!-- ============ PANEL ============ -->
+<div class="shell hidden" id="vista-panel">
+  <aside>
+    <div class="brand">
+      <div class="crest"><svg class="ic"><use href="#i-crown"/></svg></div>
+      <div><b>Camino Real</b><span>POLANCO · ADMINISTRACIÓN</span></div>
+    </div>
+    <div class="hotel-chip">
+      <span class="lbl">Hotel activo</span>
+      <b>Camino Real Polanco</b>
+      <p>Este panel administra solo este hotel: sus tarifas, los servicios de hoy y el rol de choferes.</p>
+    </div>
+    <nav id="mainNav" aria-label="Secciones del panel">
+      <button data-go="resumen" class="active"><svg class="ic"><use href="#i-home"/></svg>Resumen</button>
+      <button data-go="tarifas"><svg class="ic"><use href="#i-tag"/></svg>Tarifas<span class="count" id="navTarifas">0</span></button>
+      <button data-go="servicios"><svg class="ic"><use href="#i-car"/></svg>Servicios de hoy<span class="count" id="navServicios">0</span></button>
+      <button data-go="rol"><svg class="ic"><use href="#i-users"/></svg>Rol de hoy<span class="count" id="navRol">0</span></button>
+      <button data-go="choferes"><svg class="ic"><use href="#i-car"/></svg>Choferes<span class="count" id="navChoferes">0</span></button>
+      <a class="nav-chat" href="https://esteban1092.github.io/demo-chat-choferes/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l-1 1V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/></svg>Chat</a>
+    </nav>
+    <div class="side-foot">
+      <p><span class="status-dot" id="punto-estado"></span><b id="texto-estado">Conectando con el servidor…</b></p>
+      <button class="btn-salir" id="btn-salir" type="button">Salir</button>
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div>
+        <h1 id="pageTitle">Resumen del hotel</h1>
+        <p class="sub" id="pageSub">Tarifas, servicios y rol de Camino Real Polanco, directo del servidor.</p>
+      </div>
+      <div class="actualizado">
+        <svg class="ic"><use href="#i-refresh"/></svg>
+        <div><b id="actualizado-hora">Actualizando…</b><span>Se actualiza solo cada 15 segundos</span></div>
+        <button class="btn small" id="btn-actualizar" type="button">Actualizar ahora</button>
+      </div>
+    </div>
+
+    <div class="mensaje error hidden" id="mensaje-panel" role="alert"></div>
+
+    <!-- RESUMEN -->
+    <section class="panel on" id="panel-resumen">
+      <div class="grid-kpi">
+        <div class="card kpi"><div class="k-ic"><svg class="ic"><use href="#i-pin"/></svg></div><b id="kpiDestinos">—</b><span>Destinos con tarifa</span></div>
+        <div class="card kpi"><div class="k-ic"><svg class="ic"><use href="#i-car"/></svg></div><b id="kpiServicios">—</b><span>Servicios de hoy</span></div>
+        <div class="card kpi"><div class="k-ic"><svg class="ic"><use href="#i-users"/></svg></div><b id="kpiRol">—</b><span>Choferes en el rol de hoy</span></div>
+        <div class="card kpi"><div class="k-ic"><svg class="ic"><use href="#i-check"/></svg></div><b id="kpiActivos">—</b><span>Choferes activos registrados</span></div>
+      </div>
+      <div class="cols">
+        <div class="card pad">
+          <div class="head-row">
+            <div><h2>Servicios de hoy</h2><p class="hint">Los servicios registrados hoy para este hotel.</p></div>
+            <button class="btn small" data-go="servicios">Ver todos</button>
+          </div>
+          <ul class="lista" id="resumen-servicios"></ul>
+          <div class="vacio hidden" id="resumen-servicios-vacio"><h3>Sin servicios hoy</h3><p>Todavía no hay servicios registrados hoy en Camino Real Polanco.</p></div>
+        </div>
+        <div class="card pad">
+          <div class="head-row">
+            <div><h2>Rol de hoy</h2><p class="hint">Orden de los choferes que ya se registraron hoy.</p></div>
+            <button class="btn small" data-go="rol">Ver rol completo</button>
+          </div>
+          <ul class="lista" id="resumen-rol"></ul>
+          <div class="vacio hidden" id="resumen-rol-vacio"><h3>Nadie en el rol todavía</h3><p>Cuando un chofer se registre en la tablet aparecerá aquí con su número de rol.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TARIFAS -->
+    <section class="panel" id="panel-tarifas">
+      <div class="card pad" style="margin-bottom:14px">
+        <h2>Agregar destino</h2>
+        <p class="hint">Destino nuevo con su tarifa de sedán y de SUV en pesos. Queda guardado en el servidor al instante.</p>
+        <form id="form-nueva" class="nueva-grid" style="margin-top:16px">
+          <div class="field"><label for="nueva-destino">Destino</label><input id="nueva-destino" placeholder="Ej. Museo Soumaya" autocomplete="off"></div>
+          <div class="field"><label for="nueva-sedan">Sedán (MXN)</label><input id="nueva-sedan" type="number" min="0" step="10" inputmode="numeric" placeholder="300"></div>
+          <div class="field"><label for="nueva-suv">SUV (MXN)</label><input id="nueva-suv" type="number" min="0" step="10" inputmode="numeric" placeholder="450"></div>
+          <button class="btn gold" type="submit" id="btn-nueva"><svg class="ic"><use href="#i-plus"/></svg>Guardar destino</button>
+        </form>
+      </div>
+
+      <div class="toolbar">
+        <div class="search">
+          <svg class="ic"><use href="#i-search"/></svg>
+          <input id="buscador" type="search" placeholder="Buscar destino…" aria-label="Buscar destino">
+        </div>
+      </div>
+      <p class="hint" id="tarifas-cuenta" style="margin-bottom:12px"></p>
+      <ul class="lista" id="lista-tarifas"></ul>
+      <div class="card vacio hidden" id="tarifas-vacio"><h3>Sin tarifas</h3><p id="tarifas-vacio-texto">El servidor no devolvió tarifas para Camino Real Polanco.</p></div>
+    </section>
+
+    <!-- SERVICIOS -->
+    <section class="panel" id="panel-servicios">
+      <div class="card pad">
+        <div class="head-row">
+          <div><h2>Servicios de hoy</h2><p class="hint">Destino, chofer, horario, forma de pago y monto de cada servicio de hoy.</p></div>
+          <span class="pill gold" id="servicios-cuenta">0 servicios</span>
+        </div>
+        <ul class="lista" id="lista-servicios"></ul>
+        <div class="vacio hidden" id="servicios-vacio"><h3>Sin servicios hoy</h3><p>Todavía no hay servicios registrados hoy en Camino Real Polanco.</p></div>
+      </div>
+    </section>
+
+    <!-- CHOFERES -->
+    <section class="panel" id="panel-choferes">
+      <div class="card pad">
+        <div class="head-row">
+          <div><h2>Choferes</h2><p class="hint">Todos los choferes registrados, estén o no en el rol de hoy. Suspenda o reactive, y agregue o quite del chat grupal: solo usted, como administrador del hotel, decide quién entra al chat.</p></div>
+          <span class="pill gold" id="choferes-cuenta">0 choferes</span>
+        </div>
+        <div style="margin:14px 0"><label for="buscar-chofer" style="display:block;font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--muted,#5f7268);margin-bottom:6px">Buscar por nombre o ID / folio</label>
+        <input id="buscar-chofer" type="search" placeholder="Escriba un nombre o folio, ej. CH-003" autocomplete="off" style="width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid rgba(12,43,35,.2);font:inherit"></div>
+        <ul class="lista" id="lista-choferes"></ul>
+        <div class="vacio hidden" id="choferes-vacio"><h3>Sin choferes</h3><p>El servidor no devolvió choferes registrados.</p></div>
+      </div>
+    </section>
+
+    <!-- ROL -->
+    <section class="panel" id="panel-rol">
+      <div class="card pad">
+        <div class="head-row">
+          <div><h2>Rol de hoy</h2><p class="hint">Choferes registrados hoy en orden de llegada, con su vehículo y placas.</p></div>
+          <span class="pill gold" id="rol-cuenta">0 en el rol</span>
+        </div>
+        <ul class="lista" id="lista-rol"></ul>
+        <div class="vacio hidden" id="rol-vacio"><h3>Nadie en el rol todavía</h3><p>Cuando un chofer se registre en la tablet aparecerá aquí con su número de rol.</p></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><svg class="ic"><use href="#i-check"/></svg><span id="toastText"></span></div>
+
+<script>
+(function(){
+  "use strict";
+  var API = "https://rol-choferes.vercel.app/api/";
+  var HOTEL = "camino-real-polanco";
+
+  var clave = "";
+  var miembrosChat = {};   /* folio -> id de miembro del chat */              /* solo en memoria, nunca se guarda */
+  var tarifas = [];
+  var servicios = [];
+  var rol = [];
+  var choferes = [];
+  var plataformaOk = false;
+  var ocupado = false;
+  var temporizador = null;
+  var sucias = {};             /* destinos con edición sin guardar */
+
+  var $ = function(id){ return document.getElementById(id); };
+
+  function llamar(accion, params){
+    return fetch(API + accion, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(params)
+    }).then(function(res){
+      return res.json().catch(function(){ return null; }).then(function(datos){
+        if (!datos) throw new Error("respuesta");
+        return datos;
+      });
+    });
+  }
+  function estadoDe(datos){
+    if (datos && datos.estado) return datos.estado;
+    if (datos && datos.detalle) return datos.detalle;
+    if (datos && datos.mensaje) return datos.mensaje;
+    return "ERROR DEL SERVIDOR";
+  }
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function dinero(n){
+    var v = Number(n);
+    if (!isFinite(v)) return "";
+    return "$" + v.toLocaleString("es-MX", {maximumFractionDigits: 2});
+  }
+  function horaTexto(v){
+    if (!v) return "";
+    var d = new Date(v);
+    if (isNaN(d.getTime())){
+      var m = String(v).match(/(\d{1,2}):(\d{2})/);
+      return m ? m[1] + ":" + m[2] : String(v);
+    }
+    return d.toLocaleTimeString("es-MX", {hour:"2-digit", minute:"2-digit"});
+  }
+  function campo(obj, nombres){
+    if (!obj || typeof obj !== "object") return null;
+    for (var i = 0; i < nombres.length; i++){
+      var v = obj[nombres[i]];
+      if (v !== undefined && v !== null && v !== "") return v;
+    }
+    return null;
+  }
+  /* Busca un arreglo por nombre de llave dentro de la respuesta, a cualquier nivel. */
+  function buscarArreglo(obj, nombres, nivel){
+    if (!obj || typeof obj !== "object" || nivel > 4) return null;
+    var i, k;
+    for (i = 0; i < nombres.length; i++){
+      if (Array.isArray(obj[nombres[i]])) return obj[nombres[i]];
+    }
+    for (k in obj){
+      if (Object.prototype.hasOwnProperty.call(obj, k) && obj[k] && typeof obj[k] === "object" && !Array.isArray(obj[k])){
+        var r = buscarArreglo(obj[k], nombres, nivel + 1);
+        if (r) return r;
+      }
+    }
+    return null;
+  }
+  function esDeEsteHotel(item){
+    var h = campo(item, ["hotel","hotel_id","p_hotel","slug_hotel","nombre_hotel"]);
+    if (h === null) return true;
+    var t = String(h).toLowerCase();
+    return t.indexOf("camino") !== -1;
+  }
+
+  var toastTimer = null;
+  function toast(msg){
+    $("toastText").textContent = msg;
+    $("toast").classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ $("toast").classList.remove("show"); }, 3600);
+  }
+  function mostrarMensaje(el, texto){
+    el.textContent = texto;
+    el.classList.remove("hidden");
+  }
+  function ocultarMensaje(el){ el.classList.add("hidden"); el.textContent = ""; }
+
+  /* ---------- normalización de datos del servidor ---------- */
+  function normalizarTarifa(t){
+    return {
+      destino: String(campo(t, ["destino","nombre","nombre_destino","lugar"]) || ""),
+      zona: String(campo(t, ["zona","area","sector"]) || ""),
+      sedan: campo(t, ["sedan","precio_sedan","tarifa_sedan","sedan_mxn","precioSedan"]),
+      suv: campo(t, ["suv","precio_suv","tarifa_suv","suv_mxn","precioSuv"]),
+      activo: campo(t, ["activo","activa"]) !== false
+    };
+  }
+  function normalizarServicio(s){
+    return {
+      destino: String(campo(s, ["destino","nombre_destino","lugar","hacia"]) || "Servicio"),
+      chofer: String(campo(s, ["chofer","nombre_chofer","conductor","chofer_nombre"]) || ""),
+      folio: String(campo(s, ["folio","folio_chofer","id_chofer"]) || ""),
+      estado: String(campo(s, ["estado","estatus","situacion"]) || ""),
+      hora: campo(s, ["hora","hora_servicio","creado_en","fecha","hora_inicio","reservado_para"]),
+      vehiculo: String(campo(s, ["vehiculo","tipo_vehiculo","tipo","unidad"]) || ""),
+      pago: String(campo(s, ["forma_pago","pago","metodo_pago","tipo_pago"]) || ""),
+      monto: campo(s, ["monto","tarifa","precio","total","importe"]),
+      huesped: String(campo(s, ["huesped","pasajero","cliente","nombre_huesped"]) || ""),
+      habitacion: String(campo(s, ["habitacion","cuarto","room"]) || ""),
+      placas: String(campo(s, ["placas","placa"]) || "")
+    };
+  }
+  function normalizarRol(r, indice){
+    return {
+      numero: campo(r, ["numero","posicion","orden","rol","numero_rol","turno_numero"]) || (indice + 1),
+      nombre: String(campo(r, ["nombre","chofer","nombre_chofer","conductor"]) || ""),
+      folio: String(campo(r, ["folio","folio_chofer","id_chofer"]) || ""),
+      placas: String(campo(r, ["placas","placa"]) || ""),
+      vehiculo: String(campo(r, ["vehiculo","modelo","auto","unidad"]) || ""),
+      color: String(campo(r, ["color"]) || ""),
+      foto: String(campo(r, ["foto","foto_url","imagen"]) || ""),
+      hora: campo(r, ["hora_rol","hora","registrado_en","hora_registro","creado_en"]),
+      estado: String(campo(r, ["estado","estatus"]) || "")
+    };
+  }
+
+  function aplicarPlataforma(datos){
+    var raiz = datos;
+    var hoteles = buscarArreglo(datos, ["hoteles"], 0);
+    if (hoteles){
+      for (var i = 0; i < hoteles.length; i++){
+        if (esDeEsteHotel(hoteles[i]) && campo(hoteles[i], ["hotel","hotel_id","slug_hotel","nombre_hotel"]) !== null){
+          raiz = hoteles[i];
+          break;
+        }
+      }
+    }
+    var t = buscarArreglo(raiz, ["tarifas","destinos","precios"], 0) || [];
+    var s = buscarArreglo(raiz, ["servicios","servicios_hoy","servicios_de_hoy","viajes"], 0) || [];
+    var r = buscarArreglo(raiz, ["rol","rol_hoy","rol_de_hoy","lista_rol","registro_hoy"], 0) || [];
+
+    tarifas = t.filter(esDeEsteHotel).map(normalizarTarifa).filter(function(x){ return x.destino; });
+    servicios = s.filter(esDeEsteHotel).map(normalizarServicio);
+    rol = r.filter(esDeEsteHotel).map(normalizarRol).filter(function(x){ return x.nombre || x.folio; });
+    rol.sort(function(a, b){ return Number(a.numero) - Number(b.numero); });
+  }
+
+  /* Si el rol viene vacío en la plataforma, se arma con los choferes reales
+     que ya se registraron hoy según el servidor de choferes. */
+  function rolDesdeChoferes(){
+    if (rol.length) return;
+    var enRol = choferes.filter(function(c){ return c.en_rol_hoy; });
+    enRol.sort(function(a, b){
+      return String(a.hora_rol || "").localeCompare(String(b.hora_rol || ""));
+    });
+    rol = enRol.map(function(c, i){
+      return normalizarRol({
+        numero: i + 1, nombre: c.nombre, folio: c.folio, placas: c.placas,
+        vehiculo: c.vehiculo, color: c.color, foto: c.foto, hora_rol: c.hora_rol
+      }, i);
+    });
+  }
+
+  /* ---------- render ---------- */
+  function pillEstado(estado){
+    if (!estado) return "";
+    var t = estado.toLowerCase();
+    var clase = "grey";
+    if (t.indexOf("termin") !== -1 || t.indexOf("complet") !== -1 || t.indexOf("finaliz") !== -1) clase = "green";
+    else if (t.indexOf("cancel") !== -1 || t.indexOf("rechaz") !== -1) clase = "red";
+    else if (t.indexOf("curso") !== -1 || t.indexOf("camino") !== -1 || t.indexOf("asign") !== -1 || t.indexOf("esper") !== -1 || t.indexOf("pendient") !== -1) clase = "amber";
+    return '<span class="pill ' + clase + '">' + esc(estado) + "</span>";
+  }
+
+  function itemServicio(s){
+    var partes = [];
+    if (s.hora) partes.push("Hora " + horaTexto(s.hora));
+    if (s.chofer) partes.push("Chofer: " + s.chofer + (s.folio ? " (" + s.folio + ")" : ""));
+    if (s.vehiculo) partes.push(s.vehiculo);
+    if (s.placas) partes.push("Placas " + s.placas.toUpperCase());
+    if (s.huesped) partes.push("Huésped: " + s.huesped + (s.habitacion ? " · Hab. " + s.habitacion : ""));
+    else if (s.habitacion) partes.push("Hab. " + s.habitacion);
+    if (s.pago) partes.push("Pago: " + s.pago);
+    if (s.monto !== null && s.monto !== undefined && dinero(s.monto)) partes.push(dinero(s.monto) + " MXN");
+    return '<li class="item"><span class="num"><svg class="ic"><use href="#i-car"/></svg></span>' +
+      '<div class="cuerpo"><b>' + esc(s.destino) + '</b>' +
+      (partes.length ? '<p class="detalle">' + esc(partes.join(" · ")) + "</p>" : "") +
+      "</div>" + pillEstado(s.estado) + "</li>";
+  }
+
+  function itemRol(r){
+    var partes = [];
+    if (r.folio) partes.push(r.folio);
+    if (r.vehiculo) partes.push(r.vehiculo);
+    if (r.color) partes.push("Color " + r.color);
+    if (r.placas) partes.push("Placas " + r.placas.toUpperCase());
+    if (r.hora) partes.push("Se registró a las " + horaTexto(r.hora));
+    var foto = r.foto && /^https?:\/\//.test(r.foto)
+      ? '<img class="foto" src="' + esc(r.foto) + '" alt="Foto de ' + esc(r.nombre) + '">'
+      : "";
+    return '<li class="item"><span class="num">' + esc(r.numero) + "</span>" + foto +
+      '<div class="cuerpo"><b>' + esc(r.nombre || r.folio) + '</b>' +
+      (partes.length ? '<p class="detalle">' + esc(partes.join(" · ")) + "</p>" : "") +
+      "</div>" + pillEstado(r.estado) + "</li>";
+  }
+
+  function renderServicios(){
+    $("lista-servicios").innerHTML = servicios.map(itemServicio).join("");
+    $("servicios-vacio").classList.toggle("hidden", servicios.length > 0);
+    $("servicios-cuenta").textContent = servicios.length + (servicios.length === 1 ? " servicio" : " servicios");
+    $("resumen-servicios").innerHTML = servicios.slice(0, 5).map(itemServicio).join("");
+    $("resumen-servicios-vacio").classList.toggle("hidden", servicios.length > 0);
+    $("navServicios").textContent = servicios.length;
+    $("kpiServicios").textContent = servicios.length;
+  }
+
+  function renderRol(){
+    $("lista-rol").innerHTML = rol.map(itemRol).join("");
+    $("rol-vacio").classList.toggle("hidden", rol.length > 0);
+    $("rol-cuenta").textContent = rol.length + " en el rol";
+    $("resumen-rol").innerHTML = rol.slice(0, 5).map(itemRol).join("");
+    $("resumen-rol-vacio").classList.toggle("hidden", rol.length > 0);
+    $("navRol").textContent = rol.length;
+    $("kpiRol").textContent = rol.length;
+    var activos = choferes.filter(function(c){ return c.activo !== false; }).length;
+    $("kpiActivos").textContent = choferes.length ? activos : "—";
+  }
+
+  function renderTarifas(){
+    var q = $("buscador").value.trim().toLowerCase();
+    var visibles = tarifas.filter(function(t){
+      return !q || t.destino.toLowerCase().indexOf(q) !== -1;
+    });
+    $("lista-tarifas").innerHTML = visibles.map(function(t){
+      var sucia = !!sucias[t.destino];
+      return '<li class="tarifa-fila' + (sucia ? " sucia" : "") + '" data-destino="' + esc(t.destino) + '">' +
+        '<div class="destino"><b>' + esc(t.destino) + "</b>" +
+        "<span>" + esc(t.zona || "Camino Real Polanco") + (t.activo ? "" : " · Inactivo") + "</span></div>" +
+        '<div class="field"><label>Sedán (MXN)</label>' +
+        '<input type="number" min="0" step="10" inputmode="numeric" data-campo="sedan" value="' +
+          (t.sedan === null || t.sedan === undefined ? "" : esc(t.sedan)) + '" placeholder="Sin tarifa" aria-label="Tarifa sedán de ' + esc(t.destino) + '"></div>' +
+        '<div class="field"><label>SUV (MXN)</label>' +
+        '<input type="number" min="0" step="10" inputmode="numeric" data-campo="suv" value="' +
+          (t.suv === null || t.suv === undefined ? "" : esc(t.suv)) + '" placeholder="Sin tarifa" aria-label="Tarifa SUV de ' + esc(t.destino) + '"></div>' +
+        '<button class="btn ' + (sucia ? "gold" : "primary") + ' small" type="button" data-guardar="' + esc(t.destino) + '">Guardar</button>' +
+        "</li>";
+    }).join("");
+
+    $("tarifas-vacio").classList.toggle("hidden", visibles.length > 0);
+    if (!visibles.length){
+      $("tarifas-vacio-texto").textContent = tarifas.length
+        ? "Ningún destino coincide con esa búsqueda."
+        : "El servidor no devolvió tarifas para Camino Real Polanco. Agregue el primer destino con el formulario de arriba.";
+    }
+    $("tarifas-cuenta").textContent = tarifas.length
+      ? tarifas.length + (tarifas.length === 1 ? " destino con tarifa" : " destinos con tarifa") +
+        ". Edite el precio y pulse Guardar; se guarda en el servidor al instante."
+      : "";
+    $("navTarifas").textContent = tarifas.length;
+    $("kpiDestinos").textContent = tarifas.length;
+
+    Array.prototype.forEach.call($("lista-tarifas").querySelectorAll("input[data-campo]"), function(inp){
+      inp.addEventListener("input", function(){
+        var fila = inp.closest(".tarifa-fila");
+        var destino = fila.getAttribute("data-destino");
+        sucias[destino] = true;
+        fila.classList.add("sucia");
+        var btn = fila.querySelector("[data-guardar]");
+        btn.classList.remove("primary");
+        btn.classList.add("gold");
+      });
+    });
+    Array.prototype.forEach.call($("lista-tarifas").querySelectorAll("[data-guardar]"), function(btn){
+      btn.addEventListener("click", function(){
+        var fila = btn.closest(".tarifa-fila");
+        var destino = btn.getAttribute("data-guardar");
+        var sedan = fila.querySelector('[data-campo="sedan"]').value;
+        var suv = fila.querySelector('[data-campo="suv"]').value;
+        guardarTarifa(destino, sedan, suv, btn);
+      });
+    });
+  }
+
+  function itemChofer(c){
+    var suspendido = c.activo === false || c.suspendido === true;
+    var partes = [];
+    if (c.folio) partes.push(c.folio);
+    if (c.vehiculo) partes.push(c.vehiculo);
+    if (c.color) partes.push("Color " + c.color);
+    if (c.placas) partes.push("Placas " + String(c.placas).toUpperCase());
+    partes.push(c.en_rol_hoy ? "En el rol de hoy" : "No está en el rol de hoy");
+    var foto = c.foto && /^(https?:|data:image)/.test(c.foto)
+      ? '<img class="foto" src="' + esc(c.foto) + '" alt="Foto de ' + esc(c.nombre || "") + '">'
+      : '<span class="num"><svg class="ic"><use href="#i-car"/></svg></span>';
+    return '<li class="item' + (suspendido ? " suspendido" : "") + '">' + foto +
+      '<div class="cuerpo"><b>' + esc(c.nombre || c.folio || "Chofer") + '</b>' +
+      '<p class="detalle">' + esc(partes.join(" · ")) + "</p></div>" +
+      '<span class="pill ' + (suspendido ? "red" : "green") + '">' + (suspendido ? "Suspendido" : "Activo") + "</span>" +
+      '<button class="btn small ' + (suspendido ? "ok" : "danger") + '" type="button" data-suspender="' + esc(c.id) +
+      '" data-nombre="' + esc(c.nombre || c.folio || "") + '" data-activo="' + (suspendido ? "1" : "0") + '">' +
+      (suspendido ? "Reactivar" : "Suspender") + "</button>" +
+      (miembrosChat[String(c.folio || "").toUpperCase()]
+        ? '<button class="btn small" type="button" data-chat-quitar="' + esc(miembrosChat[String(c.folio || "").toUpperCase()]) + '" data-nombre="' + esc(c.nombre || c.folio || "") + '">Quitar del chat</button>'
+        : '<button class="btn small ok" type="button" data-chat-agregar="' + esc(c.folio || "") + '" data-nombre="' + esc(c.nombre || c.folio || "") + '">Agregar al chat</button>') +
+      "</li>";
+  }
+
+  function renderChoferes(){
+    var q = ($("buscar-chofer") ? $("buscar-chofer").value : "").trim().toLowerCase();
+    var visibles = choferes.filter(function(c){
+      return !q || String(c.nombre || "").toLowerCase().indexOf(q) >= 0 ||
+        String(c.folio || "").toLowerCase().indexOf(q) >= 0 ||
+        String(c.id || "").toLowerCase() === q;
+    });
+    $("lista-choferes").innerHTML = visibles.map(itemChofer).join("");
+    $("choferes-vacio").classList.toggle("hidden", visibles.length > 0);
+    if (!visibles.length && choferes.length) $("choferes-vacio").querySelector("p").textContent = "Ningún chofer coincide con esa búsqueda.";
+    var susp = choferes.filter(function(c){ return c.activo === false || c.suspendido === true; }).length;
+    $("choferes-cuenta").textContent = choferes.length + (choferes.length === 1 ? " chofer" : " choferes") +
+      (susp ? " · " + susp + " suspendido" + (susp === 1 ? "" : "s") : "");
+    $("navChoferes").textContent = choferes.length;
+    Array.prototype.forEach.call($("lista-choferes").querySelectorAll("[data-chat-agregar]"), function(btn){
+      btn.addEventListener("click", function(){ cambiarChat(btn, true); });
+    });
+    Array.prototype.forEach.call($("lista-choferes").querySelectorAll("[data-chat-quitar]"), function(btn){
+      btn.addEventListener("click", function(){ cambiarChat(btn, false); });
+    });
+    Array.prototype.forEach.call($("lista-choferes").querySelectorAll("[data-suspender]"), function(btn){
+      btn.addEventListener("click", function(){
+        cambiarSuspension(btn.getAttribute("data-suspender"), btn.getAttribute("data-nombre"),
+          btn.getAttribute("data-activo") === "1", btn);
+      });
+    });
+  }
+
+  function cambiarChat(btn, agregar){
+    var nombre = btn.getAttribute("data-nombre");
+    if (!agregar && !window.confirm("¿Quitar a " + nombre + " del chat grupal? Ya no podrá entrar.")) return;
+    btn.disabled = true;
+    btn.textContent = agregar ? "Agregando…" : "Quitando…";
+    var datos = agregar
+      ? { p_clave: clave, p_rol: "admin_hotel", p_nombre: "Administrador del hotel", p_miembro_folio: btn.getAttribute("data-chat-agregar") }
+      : { p_clave: clave, p_rol: "admin_hotel", p_nombre: "Administrador del hotel", p_miembro_id: Number(btn.getAttribute("data-chat-quitar")) };
+    llamar(agregar ? "chat_miembros_agregar" : "chat_miembros_quitar", datos).then(function(resp){
+      if (!resp.ok){ toast("No se pudo: " + estadoDe(resp)); cargar(false); return; }
+      toast(agregar ? nombre + " agregado al chat." : nombre + " quitado del chat.");
+      cargar(false);
+    }).catch(function(){
+      toast("No se pudo conectar con el servidor. No se cambió nada.");
+      cargar(false);
+    });
+  }
+
+  function cambiarSuspension(id, nombre, reactivar, btn){
+    var pregunta = reactivar
+      ? "¿Reactivar a " + nombre + "? Podrá registrarse en el rol y recibir servicios otra vez."
+      : "¿Suspender a " + nombre + "? No podrá registrarse en el rol ni recibirá servicios, aunque no esté trabajando hoy. Si está en el rol de hoy, saldrá de la fila.";
+    if (!window.confirm(pregunta)) return;
+    btn.disabled = true;
+    btn.textContent = reactivar ? "Reactivando…" : "Suspendiendo…";
+    llamar("estado_chofer", { p_clave: clave, p_chofer: id, p_activo: reactivar }).then(function(datos){
+      if (!datos.ok){
+        btn.disabled = false;
+        if (datos.estado === "CLAVE INCORRECTA"){ salir("CLAVE INCORRECTA"); return; }
+        toast("No se pudo: " + estadoDe(datos));
+        cargar(false);
+        return;
+      }
+      toast(reactivar ? nombre + " reactivado." : nombre + " suspendido. No entrará al rol ni recibirá servicios.");
+      cargar(false);
+    }).catch(function(){
+      btn.disabled = false;
+      toast("No se pudo conectar con el servidor. No se cambió nada; inténtelo de nuevo.");
+      cargar(false);
+    });
+  }
+
+  if ($("buscar-chofer")) $("buscar-chofer").addEventListener("input", renderChoferes);
+
+  function renderTodo(){
+    renderServicios();
+    renderRol();
+    renderChoferes();
+    /* No se pisa una tarifa que se está editando en el refresco automático. */
+    var editando = document.activeElement &&
+      document.activeElement.closest &&
+      document.activeElement.closest("#lista-tarifas");
+    if (!editando && !Object.keys(sucias).length) renderTarifas();
+    else {
+      $("navTarifas").textContent = tarifas.length;
+      $("kpiDestinos").textContent = tarifas.length;
+    }
+  }
+
+  /* ---------- guardar tarifa ---------- */
+  function guardarTarifa(destino, sedanTxt, suvTxt, btn){
+    var sedan = Number(sedanTxt), suv = Number(suvTxt);
+    if (!destino){ toast("Escriba el nombre del destino."); return; }
+    if (!isFinite(sedan) || sedan <= 0 || !isFinite(suv) || suv <= 0){
+      toast("Capture la tarifa de sedán y de SUV en pesos para «" + destino + "».");
+      return;
+    }
+    var textoOriginal = btn ? btn.textContent : "";
+    if (btn){ btn.disabled = true; btn.textContent = "Guardando…"; }
+    llamar("tarifa_guardar", {
+      p_clave: clave,
+      p_hotel: HOTEL,
+      p_destino: destino,
+      p_sedan: sedan,
+      p_suv: suv
+    }).then(function(datos){
+      if (btn){ btn.disabled = false; btn.textContent = textoOriginal; }
+      if (!datos.ok){
+        if (datos.estado === "CLAVE INCORRECTA"){ salir("CLAVE INCORRECTA"); return; }
+        toast("No se guardó: " + estadoDe(datos));
+        return;
+      }
+      delete sucias[destino];
+      toast("Tarifa guardada: " + destino + " · Sedán " + dinero(sedan) + " · SUV " + dinero(suv) + " MXN.");
+      cargar(false);
+    }).catch(function(){
+      if (btn){ btn.disabled = false; btn.textContent = textoOriginal; }
+      toast("No se pudo conectar con el servidor. La tarifa no se guardó; inténtelo de nuevo.");
+    });
+  }
+
+  $("form-nueva").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var destino = $("nueva-destino").value.trim().replace(/\s+/g, " ");
+    if (!destino){ $("nueva-destino").focus(); return; }
+    guardarTarifa(destino, $("nueva-sedan").value, $("nueva-suv").value, $("btn-nueva"));
+    $("nueva-destino").value = "";
+    $("nueva-sedan").value = "";
+    $("nueva-suv").value = "";
+  });
+  $("buscador").addEventListener("input", renderTarifas);
+
+  /* ---------- carga y refresco ---------- */
+  function marcarConexion(ok, texto){
+    $("punto-estado").classList.toggle("mal", !ok);
+    $("texto-estado").textContent = texto;
+    $("actualizado-hora").textContent = ok
+      ? "Actualizado a las " + horaTexto(new Date().toISOString())
+      : "Sin conexión con el servidor";
+  }
+
+  function cargar(manual){
+    if (!clave || ocupado) return;
+    ocupado = true;
+    var btn = $("btn-actualizar");
+    btn.disabled = true;
+
+    var pPlataforma = llamar("plataforma_estado", {}).then(function(datos){
+      if (!datos.ok) throw new Error(estadoDe(datos));
+      plataformaOk = true;
+      aplicarPlataforma(datos);
+    });
+    var pChoferes = llamar("listar_choferes", { p_clave: clave }).then(function(datos){
+      if (!datos.ok){
+        if (datos.estado === "CLAVE INCORRECTA") throw new Error("CLAVE INCORRECTA");
+        return;
+      }
+      choferes = Array.isArray(datos.choferes) ? datos.choferes : [];
+    }).catch(function(e){
+      if (e && e.message === "CLAVE INCORRECTA") throw e;
+    });
+
+    var pMiembros = llamar("chat_miembros_listar", { p_clave: clave, p_rol: "admin_hotel", p_nombre: "Administrador del hotel" }).then(function(datos){
+      if (!datos.ok) return;
+      miembrosChat = {};
+      (datos.miembros || []).forEach(function(m){ if (m.folio) miembrosChat[String(m.folio).toUpperCase()] = m.id; });
+    }).catch(function(){});
+    Promise.allSettled([pPlataforma, pChoferes, pMiembros]).then(function(resultados){
+      ocupado = false;
+      btn.disabled = false;
+      var claveMala = resultados.some(function(r){
+        return r.status === "rejected" && r.reason && r.reason.message === "CLAVE INCORRECTA";
+      });
+      if (claveMala){ salir("CLAVE INCORRECTA"); return; }
+
+      rolDesdeChoferes();
+      renderTodo();
+
+      var falloPlataforma = resultados[0].status === "rejected";
+      if (falloPlataforma){
+        plataformaOk = false;
+        marcarConexion(false, "El servidor no entregó la plataforma del hotel");
+        mostrarMensaje($("mensaje-panel"),
+          "No se pudieron cargar las tarifas y los servicios del hotel desde el servidor (" +
+          (resultados[0].reason && resultados[0].reason.message ? resultados[0].reason.message : "sin respuesta") +
+          "). El rol de hoy sí se muestra con los choferes registrados. Se reintenta solo cada 15 segundos.");
+      } else {
+        ocultarMensaje($("mensaje-panel"));
+        marcarConexion(true, "Conectado · Camino Real Polanco operando");
+        if (manual) toast("Datos actualizados desde el servidor.");
+      }
+    });
+  }
+
+  function arrancarRefresco(){
+    clearInterval(temporizador);
+    temporizador = setInterval(function(){ cargar(false); }, 15000);
+  }
+
+  /* ---------- acceso y salida ---------- */
+  function entrar(){
+    $("vista-acceso").classList.add("hidden");
+    $("vista-panel").classList.remove("hidden");
+    window.scrollTo(0, 0);
+    cargar(false);
+    arrancarRefresco();
+  }
+  function salir(mensaje){
+    clave = "";
+    tarifas = []; servicios = []; rol = []; choferes = []; sucias = {};
+    clearInterval(temporizador);
+    $("clave").value = "";
+    $("vista-panel").classList.add("hidden");
+    $("vista-acceso").classList.remove("hidden");
+    if (mensaje) mostrarMensaje($("mensaje-acceso"), mensaje);
+    $("clave").focus();
+  }
+  $("btn-salir").addEventListener("click", function(){ salir(""); });
+  $("btn-actualizar").addEventListener("click", function(){ cargar(true); });
+
+  $("form-acceso").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var valor = $("clave").value;
+    if (!valor){ $("clave").focus(); return; }
+    ocultarMensaje($("mensaje-acceso"));
+    var btn = $("btn-entrar");
+    btn.disabled = true;
+    btn.textContent = "Verificando…";
+    llamar("listar_choferes", { p_clave: valor }).then(function(datos){
+      btn.disabled = false;
+      btn.textContent = "Entrar";
+      if (!datos.ok){
+        mostrarMensaje($("mensaje-acceso"), estadoDe(datos));
+        $("clave").select();
+        return;
+      }
+      clave = valor;
+      choferes = Array.isArray(datos.choferes) ? datos.choferes : [];
+      entrar();
+    }).catch(function(){
+      btn.disabled = false;
+      btn.textContent = "Entrar";
+      mostrarMensaje($("mensaje-acceso"), "No se pudo conectar con el servidor. Verifique su conexión e inténtelo de nuevo.");
+    });
+  });
+
+  /* ---------- navegación ---------- */
+  var TITULOS = {
+    resumen: ["Resumen del hotel", "Tarifas, servicios y rol de Camino Real Polanco, directo del servidor."],
+    tarifas: ["Tarifas por destino", "Precio de sedán y SUV por destino. Al guardar, el cambio queda en el servidor al instante."],
+    servicios: ["Servicios de hoy", "Todos los servicios registrados hoy en Camino Real Polanco."],
+    rol: ["Rol de hoy", "Choferes registrados hoy en orden de llegada."],
+    choferes: ["Choferes", "Suspender o reactivar choferes, estén o no en el rol de hoy."]
+  };
+  function ir(seccion){
+    Array.prototype.forEach.call(document.querySelectorAll("#mainNav button"), function(b){
+      b.classList.toggle("active", b.getAttribute("data-go") === seccion);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("section.panel"), function(p){
+      p.classList.toggle("on", p.id === "panel-" + seccion);
+    });
+    $("pageTitle").textContent = TITULOS[seccion][0];
+    $("pageSub").textContent = TITULOS[seccion][1];
+    window.scrollTo(0, 0);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-go]"), function(b){
+    b.addEventListener("click", function(){ ir(b.getAttribute("data-go")); });
+  });
+})();
+</script>
+</body>
+</html>
